@@ -150,18 +150,24 @@
       "repository": "DionKill/ps4-video-archlinux",
       "ref": "main",
       "role": [
-        "PS4-patched Arch graphics PKGBUILD reference"
+        "Pinned source for direct downloads of published PS4-patched Arch graphics packages",
+        "Liverpool/Neo x86_64 userspace Mesa, libdrm, X.Org AMDGPU, and 32-bit compatibility package cache"
       ],
       "license": {
         "status": "root-license-not-found-on-checked-ref",
         "spdx": null,
         "file": null
       },
-      "integration": "blocked-pending-permission-review",
-      "hardware_evidence": "README describes PKGBUILDs and a binary package repository; exact console/firmware test matrix needs review.",
+      "integration": "download-only-no-vendoring",
+      "hardware_evidence": "Upstream README describes PS4/Pro Liverpool/Neo graphics packages. Its repository tree at the pinned commit contains five x86_64 package artifacts; this does not verify a kernel module, southbridge, exact CUH revision, firmware, or boot result.",
       "cautions": [
-        "Do not copy packages, patches, or scripts until license permission is established and versions are validated."
-      ]
+        "The checked upstream repository has no root LICENSE file; PS4Arch does not copy or re-host its source recipes, patches, or binaries.",
+        "The pinned commit is unsigned. The recorded Git blob SHA-1 values and sizes are integrity checks only, not publisher authentication or package signatures.",
+        "The upstream README documents an optional-signature pacman repository. PS4Arch does not adopt that signature policy and never installs downloaded packages automatically.",
+        "The package set targets the Liverpool/Neo userspace graphics family and must not be presented as complete PS4 Fat kernel or boot compatibility.",
+        "Keep all package downloads in a cache until the package licenses, kernel ABI, exact model/firmware compatibility, and installation/rollback behavior are independently validated."
+      ],
+      "commit": "051e0e5e0e4cf53a3806d7fb5c57e43111a1fbf4"
     },
     {
       "id": "ps4linux-video-drivers-rinsuki",
