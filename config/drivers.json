@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "target_profile": "CUH-1000A / Aeolia / firmware 14.00",
+  "installation_enabled": false,
+  "drivers": [
+    {"id":"ps4-kernel-platform","area":"kernel-platform","state":"verified-for-other-profile","source":"meerzulee/linux-psx","install":false,"note":"Linux psX reports Baikal B1 testing; Aeolia remains untested."},
+    {"id":"amdgpu-mesa-ps4","area":"graphics","state":"verified-for-other-profile","source":"DionKill/ps4-video-archlinux","install":false,"note":"PS4-patched graphics package recipes exist; exact target acceleration is unverified."},
+    {"id":"hdmi-display","area":"display","state":"unknown","source":"danyboy666/ps4-linux-12xx","install":false,"note":"Requires matched kernel patches and exact-device testing."},
+    {"id":"sata-usb-storage","area":"storage","state":"unknown","source":"meerzulee/linux-psx","install":false,"note":"Storage detection only; no partitioning or writes are implemented."},
+    {"id":"dualshock-usb","area":"controller","state":"unknown","source":"Linux HID and PS4 kernel references","install":false,"note":"Needs real-device input testing."},
+    {"id":"hdmi-audio","area":"audio","state":"unknown","source":"meerzulee/linux-psx","install":false,"note":"Aeolia audio results are untested in the reviewed upstream matrix."},
+    {"id":"ethernet-wifi","area":"network","state":"unknown","source":"danyboy666/ps4-linux-12xx","install":false,"note":"Wireless hardware and firmware are model-specific."},
+    {"id":"bluetooth","area":"bluetooth","state":"unknown","source":"danyboy666/ps4-linux-12xx","install":false,"note":"Internal radio and firmware need exact identification."},
+    {"id":"thermal-fan","area":"thermal","state":"unknown","source":"meerzulee/linux-psx","install":false,"note":"Temperature monitoring and fan control need separate validation."}
+  ]
+}
