@@ -65,16 +65,16 @@ public static unsafe class PS4Arch
         }
 
         string headline;
-        fixed (byte* buffer = native.Headline)
+        // The native result is a local unmanaged struct, so its fixed buffer
+        // is already pinned for the lifetime of this stack-local value.
+        byte* buffer = native.Headline;
+        int length = 0;
+        while (length < 384 && buffer[length] != 0)
         {
-            int length = 0;
-            while (length < 384 && buffer[length] != 0)
-            {
-                length++;
-            }
-
-            headline = Encoding.UTF8.GetString(new ReadOnlySpan<byte>(buffer, length));
+            length++;
         }
+
+        headline = Encoding.UTF8.GetString(new ReadOnlySpan<byte>(buffer, length));
 
         return new CompatibilityResult(
             (CompatibilityStatus)native.Status,
