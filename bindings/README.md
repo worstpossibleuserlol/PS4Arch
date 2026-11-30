@@ -2,17 +2,19 @@
 
 PS4Arch keeps its portable implementation in the C++ core and exposes a small, stable C ABI for host-side integrations.
 
-## Supported languages
+## Supported languages and development branches
 
-| Language | Binding approach | Location |
-| --- | --- | --- |
-| C | Native C header and shared SDK | `core/include/ps4arch/ps4arch_c.h` |
-| Python | Standard-library `ctypes` | `bindings/python` |
-| Rust | Safe wrapper around the C ABI | `bindings/rust` |
-| Go | Standard `cgo` | `bindings/go` |
-| C# | .NET P/Invoke | `bindings/csharp` |
-| TypeScript | Node.js FFI through Koffi | `bindings/typescript` |
-| C++ | Native project API | `core/include/ps4arch` |
+| Language | Binding approach | Folder / source | Development branch |
+| --- | --- | --- | --- |
+| C++ | Native project API | `core/`, `bindings/cpp/` | `language/cpp` |
+| C | Native C header and shared SDK | `bindings/c/`, `core/include/ps4arch/ps4arch_c.h` | `language/c` |
+| Python | Standard-library `ctypes` | `bindings/python` | `language/python` |
+| Rust | Safe wrapper around the C ABI | `bindings/rust` | `language/rust` |
+| Go | Standard `cgo` | `bindings/go` | `language/go` |
+| C# | .NET P/Invoke | `bindings/csharp` | `language/csharp` |
+| TypeScript | Node.js FFI through Koffi | `bindings/typescript` | `language/typescript` |
+
+The `language/*` branches are dedicated development workspaces created from `feature/multilanguage-sdk`. Keep language-specific work in its matching folder and open pull requests back to the SDK integration branch. Shared C ABI, C++ core, CMake, and CI changes must be coordinated because they affect multiple languages. See [the branch workflow](../docs/SDK_BRANCHING.md).
 
 These are host-side SDK bindings. They do not bundle six language runtimes into the PS4 homebrew application and do not imply that every binding can be compiled with a PS4 toolchain.
 
