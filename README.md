@@ -54,6 +54,18 @@ The current upstream evidence does not establish a working Linux boot path for C
 
 **Do not treat a candidate kernel, image, or payload as safe to launch until the exact model, firmware, southbridge, and matching artifacts have been tested and recorded.**
 
+## Development branches
+
+The work is split into focused branches so changes can be reviewed independently:
+
+- [Hardware detection](../../tree/feature/hardware-detection) — conservative CUH model-family lookup.
+- [Driver registry](../../tree/feature/driver-registry) — PS4 driver inventory and evidence states; no automatic driver installation.
+- [Boot preflight](../../tree/feature/boot-preflight) — fail-closed readiness checks for compatibility, matched artifacts, checksums, storage, and user confirmation.
+- [Controller UI](../../tree/feature/controller-ui) — framework-independent navigation state and TV/controller UI contract.
+- [Storage safety](../../tree/feature/storage-safety) — non-destructive checks for explicit external storage selection.
+
+These feature branches are separate from `main`; they have not been merged into it.
+
 ## Reuse and attribution
 
 See:
