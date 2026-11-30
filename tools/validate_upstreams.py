@@ -61,6 +61,7 @@ def main() -> int:
             integration == "reference-only"
             or integration.startswith("blocked-")
             or integration.startswith("research-only")
+            or integration.startswith("download-only-")
         )
         if not allowed_integration:
             errors.append(
