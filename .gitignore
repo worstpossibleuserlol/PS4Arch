@@ -20,3 +20,8 @@
 /bindings/typescript/dist/
 /bindings/csharp/bin/
 /bindings/csharp/obj/
+
+# Downloaded external Arch packages and incomplete transfers
+/PS4Arch-DriverCache/
+*.pkg.tar.zst
+*.part
