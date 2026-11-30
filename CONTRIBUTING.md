@@ -4,7 +4,7 @@ Thanks for helping improve PS4Arch. The project is an early-stage manager/integr
 
 ## Good contributions
 
-Useful work includes portable core improvements, focused tests, reproducible compatibility evidence, documentation corrections, upstream metadata, UI navigation work, and safety reviews.
+Useful work includes portable core improvements, focused tests, reproducible compatibility evidence, documentation corrections, upstream metadata, language-binding improvements, UI navigation work, and safety reviews.
 
 Avoid speculative compatibility claims, unrelated rewrites, copied upstream code without permission, and features that cannot be tested or clearly documented.
 
@@ -26,7 +26,7 @@ ctest --test-dir build --output-on-failure
 python3 tools/validate_upstreams.py
 ```
 
-The metadata validation command applies when the tool is present in the checked-out branch. Do not report a command as passed if it was not run.
+The metadata validation command applies when the tool is present in the checked-out branch. Do not report a command as passed if it was not run. When changing the C ABI, update the C test and the affected language wrappers. Each binding must preserve the native status values and must never turn an untested profile into a launchable one.
 
 ## Hardware and compatibility evidence
 

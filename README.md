@@ -6,7 +6,7 @@ The purpose of this project is to bring useful parts of the PS4 Linux community 
 
 PS4Arch is intended to be an integration and management layer. It is **not** a new Linux distribution, a replacement for the PlayStation 4 system software, or a claim that every PS4 model can currently boot Linux.
 
-> **Development status:** early foundation. The repository contains host-side C++ core code, compatibility reporting, upstream metadata, documentation, and CI. A finished PS4 homebrew application, graphical frontend, installer, and verified Linux boot handoff have not been delivered yet.
+> **Development status:** early foundation. The repository contains a host-side C++ core, a stable C ABI, six host-side language bindings, compatibility reporting, upstream metadata, documentation, and CI. A finished PS4 homebrew application, graphical frontend, installer, and verified Linux boot handoff have not been delivered yet.
 
 ---
 
@@ -39,7 +39,8 @@ The default `main` branch contains the portable project foundation and the first
 | CLI | `ps4arch-check` diagnostic program |
 | Configuration | Hardware profiles, upstream metadata, driver registry, and storage policy |
 | Tests | Focused host-side tests for each portable core module |
-| Automation | Core CI, CodeQL analysis, and weekly Dependabot checks |
+| Language SDK | C ABI with C, Python, Rust, Go, C#, and TypeScript bindings |
+| Automation | Core CI, multi-language tests, CodeQL analysis, and weekly Dependabot checks |
 | Repository guidance | Contribution, security, issue, pull-request, and reuse policies |
 
 The original feature branches remain available for focused history and independent development:
@@ -51,6 +52,16 @@ The original feature branches remain available for focused history and independe
 - [Storage safety](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/storage-safety)
 
 The integrated modules are still host-side foundations. They do not provide a native PS4 application, live hardware detection, driver installation, disk operations, or a Linux boot handoff.
+
+## Multi-language developer SDK
+
+PS4Arch now exposes selected read-only core functionality through a stable C ABI. Developers can use the same native compatibility logic from **C, Python, Rust, Go, C#, and TypeScript**. The core itself remains C++.
+
+These are host-side developer bindings. They do not bundle six interpreters into the PS4 application and do not imply that a host shared library can be loaded on PS4 Orbis.
+
+The C ABI provides compatibility queries, conservative model-family identification, and an SDK version string. It does not install drivers, inspect or write disks, execute shell commands, send payloads, or launch Linux.
+
+See [the SDK guide](docs/MULTILANGUAGE_SDK.md) and [binding examples](bindings/README.md) for build and test instructions.
 
 ## Hardware and compatibility notes
 
@@ -93,8 +104,9 @@ The current portable code is intended to build on a development computer. It is 
 ### Requirements
 
 - CMake 3.16 or newer
-- A C++17 compiler
+- A C11 compiler and a C++17 compiler
 - Python 3 for upstream metadata validation
+- For all binding tests: a Rust toolchain, Go, .NET 10, and Node.js 24/npm
 
 ### Configure and build
 
@@ -136,6 +148,7 @@ PS4Arch is built around the idea of reusing community work where appropriate. Th
 - [Hakkuraifu/PS4Linux-Documentation](https://github.com/Hakkuraifu/PS4Linux-Documentation) — historical PS4 Linux documentation.
 - [Hakkuraifu/PS4Linux-ArchDrivers](https://github.com/Hakkuraifu/PS4Linux-ArchDrivers) — historical Arch driver package reference.
 - [DionKill/ps4-video-archlinux](https://github.com/DionKill/ps4-video-archlinux) — PS4-patched Arch graphics package recipes.
+- [Koromix/koffi](https://github.com/Koromix/koffi) — MIT-licensed Node.js C FFI dependency used by the TypeScript binding.
 
 These repositories are **references, not bundled dependencies**. No complete upstream repository, kernel, driver binary, firmware blob, root filesystem image, or payload is included simply because it is publicly visible on GitHub.
 

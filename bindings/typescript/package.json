@@ -1,0 +1,16 @@
+{
+  "name": "@ps4arch/native-binding",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "npm run build && node test.mjs"
+  },
+  "dependencies": {
+    "koffi": "3.3.8"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -1,4 +1,4 @@
-name: Core CI
+name: Core and SDK CI
 
 on:
   push:
@@ -16,11 +16,62 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
-      - name: Configure
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Configure native project
         run: cmake -S . -B build -DPS4ARCH_BUILD_TESTS=ON
-      - name: Build
+      - name: Build native core and C ABI
         run: cmake --build build --parallel 2
-      - name: Test
+      - name: Run native tests
         run: ctest --test-dir build --output-on-failure
       - name: Validate upstream registry
         run: python3 tools/validate_upstreams.py
+      - name: Test Python binding
+        env:
+          PYTHONPATH: bindings/python
+          PS4ARCH_SDK_LIBRARY: ${{ github.workspace }}/build/core/libps4arch_sdk.so
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build/core
+        run: python3 -m unittest discover -s bindings/python -v
+      - name: Test Rust binding
+        env:
+          PS4ARCH_SDK_LIBRARY_DIR: ${{ github.workspace }}/build/core
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build/core
+        run: cargo test --manifest-path bindings/rust/Cargo.toml
+      - name: Test Go binding
+        working-directory: bindings/go
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build/core
+        run: go test ./...
+      - name: Test C# binding
+        working-directory: bindings/csharp
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build/core
+        run: dotnet run --configuration Release
+      - name: Test TypeScript binding
+        working-directory: bindings/typescript
+        env:
+          PS4ARCH_SDK_LIBRARY: ${{ github.workspace }}/build/core/libps4arch_sdk.so
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build/core
+        run: |
+          npm install --no-audit --no-fund
+          npm test

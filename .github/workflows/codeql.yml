@@ -2,7 +2,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "integration/**"]
   pull_request:
     branches: [main]
   schedule:
@@ -25,14 +25,54 @@ jobs:
             build-mode: autobuild
           - language: python
             build-mode: none
+          - language: rust
+            build-mode: manual
+          - language: go
+            build-mode: manual
+          - language: csharp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+      - name: Set up Go
+        if: matrix.language == 'go'
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Set up .NET
+        if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Set up Rust
+        if: matrix.language == 'rust'
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Build native library for FFI bindings
+        if: contains(fromJSON('["rust", "go", "csharp"]'), matrix.language)
+        run: |
+          cmake -S . -B build -DPS4ARCH_BUILD_TESTS=OFF
+          cmake --build build --parallel 2
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
+      - name: Build Rust binding
+        if: matrix.language == 'rust'
+        env:
+          PS4ARCH_SDK_LIBRARY_DIR: ${{ github.workspace }}/build/core
+        run: cargo build --manifest-path bindings/rust/Cargo.toml
+      - name: Build Go binding
+        if: matrix.language == 'go'
+        working-directory: bindings/go
+        run: go build ./...
+      - name: Build C# binding
+        if: matrix.language == 'csharp'
+        run: dotnet build bindings/csharp/PS4Arch.Binding.csproj --configuration Release
       - name: Analyze
         uses: github/codeql-action/analyze@v4
         with:

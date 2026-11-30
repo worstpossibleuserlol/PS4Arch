@@ -16,6 +16,11 @@
 - [Storage safety](STORAGE_SAFETY.md)
 - [Integration review](INTEGRATION_REVIEW.md)
 
+## Developer SDK
+
+- [Multi-language SDK design](MULTILANGUAGE_SDK.md)
+- [Binding examples](../bindings/README.md)
+
 ## Interface and testing
 
 - [UI requirements](UI_REQUIREMENTS.md)

@@ -25,5 +25,6 @@ That grant applies only to material authored for PS4Arch. It does not relicense 
 - meerzulee/linux-psx: root LICENSE inspected; GNU GPL version 2.
 - Several other shortlisted repositories had no root-level LICENSE file on the checked ref. They remain reference-only pending an audit of notices and explicit permission.
 - No third-party source repositories or binary artifacts are bundled merely because their GitHub pages are public.
+- The TypeScript binding depends on the npm package `koffi` version `3.3.8`. Its MIT license was inspected in the upstream `LICENSE.txt`; the dependency is installed by npm and is not vendored into PS4Arch. The upstream README identifies its source monorepository separately, so PS4Arch records the package version rather than claiming an audited source commit.
 
 This document is an engineering checklist, not legal advice.
