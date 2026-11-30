@@ -36,6 +36,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+      - name: Install native downloader dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev
       - name: Set up Go
         if: matrix.language == 'go'
         uses: actions/setup-go@v7
