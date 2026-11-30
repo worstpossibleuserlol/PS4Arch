@@ -69,6 +69,7 @@ int main() {
     const auto directory = make_temp_directory();
     const std::string good_payload = "payload";
     const auto package = fixture_package(directory, good_payload);
+    assert(package.git_blob_sha1 == "47d05ff6403c8e6c3cf635ea6eb9263738432773");
     const auto output_directory = directory / "cache";
 
     int transfer_count = 0;
@@ -131,6 +132,43 @@ int main() {
         "051e0e5e0e4cf53a3806d7fb5c57e43111a1fbf4/repo/../outside.pkg.tar.zst";
     assert(!downloader.start({unsafe}, &error));
     assert(!error.empty());
+
+    // Cancellation must leave no partial file and mark all pending packages cancelled.
+    std::atomic_bool transfer_started{false};
+    ps4arch::DriverTransferFunction waiting_transfer =
+        [&transfer_started](
+            const ps4arch::DriverPackageArtifact&,
+            const std::filesystem::path&,
+            const ps4arch::DriverDownloadProgress&,
+            const std::atomic_bool& cancel) {
+            transfer_started.store(true);
+            while (!cancel.load()) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            throw std::runtime_error("Download cancelled.");
+        };
+    auto second_package = package;
+    second_package.id = "fixture-second";
+    second_package.filename = "fixture-second.pkg.tar.zst";
+    second_package.url =
+        "https://raw.githubusercontent.com/DionKill/ps4-video-archlinux/"
+        "051e0e5e0e4cf53a3806d7fb5c57e43111a1fbf4/repo/fixture-second.pkg.tar.zst";
+    const auto cancel_directory = directory / "cancel-cache";
+    ps4arch::BackgroundDriverDownloader cancel_downloader(
+        cancel_directory, waiting_transfer);
+    assert(cancel_downloader.start({package, second_package}, &error));
+    for (int attempt = 0; attempt < 1000 && !transfer_started.load(); ++attempt) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    assert(transfer_started.load());
+    cancel_downloader.cancel();
+    cancel_downloader.wait();
+    const auto cancel_status = cancel_downloader.snapshot();
+    assert(cancel_status.size() == 2);
+    assert(cancel_status[0].state == ps4arch::DriverDownloadState::Cancelled);
+    assert(cancel_status[1].state == ps4arch::DriverDownloadState::Cancelled);
+    assert(!std::filesystem::exists(
+        cancel_directory / (package.filename + ".part")));
 
     std::filesystem::remove_all(directory);
     std::cout << "All background driver download tests passed.\n";
