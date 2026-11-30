@@ -16,6 +16,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+      - name: Install native downloader dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -39,8 +43,8 @@ jobs:
           rustc --version
           cargo --version
       - name: Configure native project
-        run: cmake -S . -B build -DPS4ARCH_BUILD_TESTS=ON
-      - name: Build native core and C ABI
+        run: cmake -S . -B build -DPS4ARCH_BUILD_TESTS=ON -DPS4ARCH_BUILD_DRIVER_DOWNLOADER=ON
+      - name: Build native core, SDK, and downloader
         run: cmake --build build --parallel 2
       - name: Run native tests
         run: ctest --test-dir build --output-on-failure
