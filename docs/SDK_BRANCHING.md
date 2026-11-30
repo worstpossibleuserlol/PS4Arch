@@ -21,6 +21,7 @@ The language folders are the source-of-truth locations for their examples, wrapp
 - `main` is the stable default branch.
 - `feature/multilanguage-sdk` is the SDK integration branch and the common starting point for the language branches.
 - Each `language/*` branch is created from the same SDK integration baseline. This keeps the shared ABI and the other bindings available while a language-specific change is developed.
+- A Git branch is a full repository snapshot, not a folder-only checkout. All seven branches initially contain the same complete SDK tree; the table above defines which folder each branch should normally change.
 - Keep normal language-specific edits inside that language's owned folder and tests.
 - Changes to the shared C ABI, C++ core behavior, CMake configuration, common CI, or shared API structs must be coordinated with the integration branch because they can affect every binding.
 - Open a pull request from a language branch back into `feature/multilanguage-sdk`. Once the complete SDK change is reviewed and validated, the integration branch can be proposed for `main`.
