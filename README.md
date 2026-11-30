@@ -1,81 +1,185 @@
 # PS4Arch
 
-**PS4Arch** is a PlayStation 4 Linux manager project focused on making an existing, compatible Arch Linux environment easier to inspect, prepare, and launch.
+**PS4Arch is an open-source PlayStation 4 Linux manager project focused on making an existing, compatible Arch Linux environment easier to inspect, prepare, and launch.**
 
-The project is being built as an integration layer around established community work—not as a new Linux distribution or a replacement for the PS4 system software.
+The purpose of this project is to bring useful parts of the PS4 Linux community ecosystem into one understandable application: hardware information, compatibility evidence, kernel and driver references, installation preparation, boot readiness checks, and a controller-friendly interface.
 
-## Current state
+PS4Arch is intended to be an integration and management layer. It is **not** a new Linux distribution, a replacement for the PlayStation 4 system software, or a claim that every PS4 model can currently boot Linux.
 
-- Project skeleton and host-side compatibility core are being established.
-- Upstream projects are recorded in [the source audit](docs/UPSTREAM_AUDIT.md).
-- Reuse is limited to sources with verified permission and compatible terms.
-- The exact **CUH-1000A / Aeolia / firmware 14.00** combination is **not verified**.
-- There is no PS4-ready executable or confirmed boot path in this repository yet.
+> **Development status:** early foundation. The repository contains host-side C++ core code, compatibility reporting, upstream metadata, documentation, and CI. A finished PS4 homebrew application, graphical frontend, installer, and verified Linux boot handoff have not been delivered yet.
+
+---
 
 ## Project goals
 
-1. Identify the console model and relevant hardware accurately.
-2. Report driver, kernel, loader, and image compatibility without guessing.
-3. Keep upstream components replaceable and track their provenance.
-4. Provide a clear, controller-friendly PS4 application UI.
-5. Run a non-destructive preflight before any Linux launch or storage operation.
-6. Make failures understandable through logs and recovery guidance.
+PS4Arch aims to make the process of preparing and launching PS4 Linux less fragmented and less error-prone.
 
-## Architecture
+- **Identify hardware carefully.** Record the console model, firmware, southbridge family, and relevant device information. A model-family hint must not be presented as a confirmed hardware probe.
+- **Show evidence, not guesses.** Compatibility results should distinguish confirmed, partial, experimental, untested, unknown, and incompatible states.
+- **Reuse existing work responsibly.** Prefer maintained upstream kernels, distributions, driver packages, boot components, and tools rather than recreating them.
+- **Track provenance.** Record the exact upstream repository, branch or commit, license findings, artifact version, checksum, and test evidence for every component considered for integration.
+- **Keep launch checks conservative.** A matching filename is not proof that a kernel, initramfs, loader, or root filesystem belongs together.
+- **Protect storage.** Make target-device identity visible and require explicit confirmation before any future write operation. The PS4 internal drive must never be selected by default.
+- **Provide a polished TV experience.** The eventual interface should be 16:9, readable from a couch, consistent, responsive, and fully navigable with a controller.
+- **Make failures diagnosable.** Provide useful status messages, logs, and recovery guidance instead of hiding errors behind a generic failure screen.
 
-- **Frontend:** a PS4 homebrew UI adapter (toolchain/framework selection is still open).
-- **Core:** portable C++ compatibility reporting and readiness checks, developed on dedicated feature branches.
-- **Upstream registry:** pinned source references, license findings, and integration status.
-- **Adapters:** separate interfaces for hardware information, boot handoff, and installation.
-- **Linux payloads:** externally sourced artifacts; never assumed compatible just because they exist.
+## Current repository contents
 
-## Build the host-side core
+The default `main` branch currently contains the initial project foundation:
 
-Requirements: CMake 3.16+ and a C++17 compiler.
+| Area | Current contents |
+| --- | --- |
+| Build system | CMake project using C++17 |
+| Compatibility | Conservative host-side compatibility reporting |
+| CLI | `ps4arch-check` diagnostic program |
+| Hardware data | JSON profile describing the known test console |
+| Upstream research | Repository registry with pinned references and license status |
+| Documentation | Architecture, compatibility, testing, UI, boot flow, and reuse policy |
+| Validation | Python tool to validate the upstream metadata |
+| Automation | GitHub Actions workflow for configure, build, tests, and metadata validation |
+
+The separate feature branches contain additional work in progress. They are deliberately kept separate from `main` for independent review:
+
+- **Hardware detection:** CUH model-family lookup. This is a conservative reference lookup, not direct hardware probing.
+- **Driver registry:** descriptive entries for graphics, display, storage, controller, audio, network, Bluetooth, and thermal support. It does not install drivers.
+- **Boot preflight:** fail-closed checks for compatibility evidence, artifact identifiers, matched kernel/initramfs pairs, checksums, storage selection, and user confirmation.
+- **Controller UI:** framework-independent navigation state and a controller-first screen-flow specification. A PS4 renderer has not been selected.
+- **Storage safety:** non-destructive validation of an explicitly selected external target. It does not scan, mount, format, partition, or write to disks.
+
+These branches are not automatically part of the default branch. Review and merge them deliberately when their interfaces and tests are ready.
+
+## Hardware and compatibility notes
+
+The initial hardware profile used for development is:
+
+| Field | Known value |
+| --- | --- |
+| Console | PlayStation 4 Fat |
+| Model | CUH-1000A |
+| Southbridge family | Aeolia |
+| Firmware | 14.00 |
+| PS4Arch Linux boot status | **Untested / not launch-ready** |
+
+The reviewed community evidence does not establish a confirmed Linux boot combination for this exact model and firmware.
+
+The current Linux psX project describes PS4 Linux 7.2.11 work tested on one Baikal B1 PS4 Slim and marks Aeolia results as untested in its compatibility table. The X-F1REBALL-X Arch Linux distribution guide also marks CUH-10xx/Aeolia as untested and documents its loader support through firmware 13.52. Another kernel fork lists some Aeolia models as candidates, but that is not proof for CUH-1000A on firmware 14.00.
+
+For that reason, **PS4Arch must not label this console profile as supported or launch-ready**. A future confirmed result must include the exact console model and board revision, firmware, boot method, loader, kernel build, matching initramfs, root filesystem, checksums, and real-device test results.
+
+See [Hardware Compatibility](docs/HARDWARE_COMPATIBILITY.md) and [the upstream audit](docs/UPSTREAM_AUDIT.md) for the recorded evidence and limitations.
+
+## Planned architecture
+
+The project is organized into separate layers so that one upstream component can be changed without rewriting the rest of the application.
+
+1. **Frontend:** the eventual PS4 homebrew interface. It will present hardware status, components, compatibility, logs, settings, and launch readiness.
+2. **Application controller:** coordinates navigation and requests to core services.
+3. **Portable core:** contains compatibility rules, metadata validation, and safe preflight logic that can be unit-tested on a normal computer.
+4. **Platform adapters:** future integrations for PS4 hardware information, input, process handoff, and platform-specific logs.
+5. **Upstream component registry:** records candidate kernels, initramfs files, root filesystems, graphics packages, and boot tools.
+6. **Artifact verification:** checks pinned versions and cryptographic hashes before an artifact can be used.
+7. **Boot handoff:** a future platform-specific adapter. It is not implemented by the current host-side CLI.
+
+The core must not invoke shell commands by concatenating user input. Platform-specific actions should be isolated behind small interfaces and tested separately from the UI.
+
+## Build the host-side project
+
+The current portable code is intended to build on a development computer. It is **not** a PS4 ELF or a Linux boot payload.
+
+### Requirements
+
+- CMake 3.16 or newer
+- A C++17 compiler
+- Python 3 for upstream metadata validation
+
+### Configure and build
 
 ```sh
 cmake -S . -B build -DPS4ARCH_BUILD_TESTS=ON
 cmake --build build --parallel
+```
+
+### Run automated tests
+
+```sh
 ctest --test-dir build --output-on-failure
+```
+
+### Validate the source registry
+
+```sh
 python3 tools/validate_upstreams.py
 ```
 
-Run the compatibility report for the known test profile:
+### Run a compatibility report
 
 ```sh
 ./build/ps4arch-check --model CUH-1000A --firmware 14.00 --southbridge aeolia
 ```
 
-This command is a host-side planning/diagnostic utility. It does not detect or modify a real PS4.
+The example should report the profile as untested and deny launch readiness. A non-zero result for an unverified profile is intentional; it is not evidence that the build is broken.
 
-## Important compatibility warning
+GitHub Actions runs the host-side configure, build, test, and metadata-validation steps. Passing CI does **not** prove that PS4Arch boots on a console.
 
-The current upstream evidence does not establish a working Linux boot path for CUH-1000A on firmware 14.00. The recent Linux psX project marks Aeolia as untested in its PS4 status table. The X-F1REBALL-X distribution guide also marks CUH-10xx/Aeolia as untested and documents a loader range ending at firmware 13.52. See [the compatibility notes](docs/HARDWARE_COMPATIBILITY.md).
+## Upstream projects and reuse
 
-**Do not treat a candidate kernel, image, or payload as safe to launch until the exact model, firmware, southbridge, and matching artifacts have been tested and recorded.**
+PS4Arch is built around the idea of reusing community work where appropriate. The project registry currently records research references for:
 
-## Development branches
+- [X-F1REBALL-X/PS4-Linux](https://github.com/X-F1REBALL-X/PS4-Linux) — an Arch Linux and KDE Plasma distribution reference.
+- [meerzulee/linux-psx](https://github.com/meerzulee/linux-psx) — PS4 kernel work, graphics integration, diagnostics, and hardware test records.
+- [danyboy666/ps4-linux-12xx](https://github.com/danyboy666/ps4-linux-12xx) — kernel fork and model-specific fixes.
+- [7coil/archlinux-on-ps4](https://github.com/7coil/archlinux-on-ps4) — Arch root filesystem generation reference.
+- [Hakkuraifu/PS4Linux-Documentation](https://github.com/Hakkuraifu/PS4Linux-Documentation) — historical PS4 Linux documentation.
+- [Hakkuraifu/PS4Linux-ArchDrivers](https://github.com/Hakkuraifu/PS4Linux-ArchDrivers) — historical Arch driver package reference.
+- [DionKill/ps4-video-archlinux](https://github.com/DionKill/ps4-video-archlinux) — PS4-patched Arch graphics package recipes.
 
-The work is split into focused branches so changes can be reviewed independently:
+These repositories are **references, not bundled dependencies**. No complete upstream repository, kernel, driver binary, firmware blob, root filesystem image, or payload is included simply because it is publicly visible on GitHub.
 
-- [Hardware detection](../../tree/feature/hardware-detection) — conservative CUH model-family lookup.
-- [Driver registry](../../tree/feature/driver-registry) — PS4 driver inventory and evidence states; no automatic driver installation.
-- [Boot preflight](../../tree/feature/boot-preflight) — fail-closed readiness checks for compatibility, matched artifacts, checksums, storage, and user confirmation.
-- [Controller UI](../../tree/feature/controller-ui) — framework-independent navigation state and TV/controller UI contract.
-- [Storage safety](../../tree/feature/storage-safety) — non-destructive checks for explicit external storage selection.
+Before importing any component, check the exact files and revision, applicable license, copyright notices, dependencies, build process, security, hardware support, and redistribution conditions. A repository with no applicable license is not automatically available for copying. See [Reuse Policy](docs/REUSE_POLICY.md).
 
-These feature branches are separate from `main`; they have not been merged into it.
+## Design requirements
 
-## Reuse and attribution
+The future PS4 interface should follow these principles:
 
-See:
-- [Upstream source audit](docs/UPSTREAM_AUDIT.md)
-- [Reuse and license policy](docs/REUSE_POLICY.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Testing plan](docs/TESTING.md)
+- Native 16:9 landscape layout with safe margins for television overscan.
+- Clear typography readable at normal television viewing distance.
+- Controller-first navigation with visible focus states.
+- Consistent spacing, icons, labels, dialogs, and back navigation.
+- Minimal, purposeful animation; no sluggish transitions.
+- Clear distinction between detected, installed, working, failed, untested, unknown, and unavailable.
+- No fake progress bars, fabricated hardware readings, or success indicators for unverified operations.
+- Destructive actions must show the exact target and require a separate confirmation.
 
-No external repository has been copied wholesale into PS4Arch. References are not vendored code. A missing repository license is not permission to copy.
+The UI should feel like a carefully designed console application, not a desktop control panel squeezed onto a television.
 
-## Project license
+## Safety and reliability
 
-PS4Arch's own outbound license has not been selected yet. Until one is added, do not assume third parties have permission to redistribute this repository's code.
+PS4Arch is intended to reduce risk, not encourage blind experimentation.
+
+- Do not assume a kernel is correct because its filename mentions Aeolia, Belize, or Baikal.
+- Do not mix a kernel and initramfs unless their pairing is documented and tested.
+- Do not treat a successful test on one CUH revision or firmware as proof for another.
+- Do not write to the console's internal storage by default.
+- Do not automatically select a drive based on a fixed device path.
+- Do not bundle binaries without checking their source, checksum, and redistribution permissions.
+- Keep unverified boot actions disabled until the exact compatibility requirements are met.
+
+The project does not provide a warranty that any Linux image or payload will work with a particular console.
+
+## Contributing
+
+Useful contributions include reproducible hardware test reports, corrections to upstream references, license findings, build-system improvements, compatibility tests, documentation fixes, and small independently testable core changes.
+
+When submitting hardware evidence, include the exact CUH model, board or southbridge revision when known, firmware, kernel and initramfs versions, artifact hashes, connected peripherals, observed result, and relevant logs. Clearly label failed, partial, and untested results. Do not turn an unverified report into a general compatibility claim.
+
+## Project status
+
+PS4Arch is an early-stage project. The host-side foundation and research registry are available, but the finished PS4 homebrew application, native controller UI, hardware adapters, artifact installer, and confirmed Linux boot workflow remain future work.
+
+**The next engineering goal is to turn the separate core modules into a coherent, testable application architecture while continuing to verify upstream compatibility.**
+
+## License
+
+Original PS4Arch code and documentation are released under the [MIT License](LICENSE).
+
+This license applies only to material authored for this repository. Third-party projects, packages, drivers, kernels, firmware, payloads, images, and other assets remain under their own licenses and copyright terms. Their permissions must be checked individually before redistribution.
