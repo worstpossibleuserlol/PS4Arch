@@ -56,9 +56,13 @@ def main() -> int:
         elif license_info.get("status") not in ALLOWED_LICENSE_STATES:
             errors.append(f"{label}.license.status is not recognized")
 
-        if source.get("integration") != "reference-only" and not str(
-            source.get("integration", "")
-        ).startswith("blocked-") and source.get("integration") != "research-only":
+        integration = str(source.get("integration", ""))
+        allowed_integration = (
+            integration == "reference-only"
+            or integration.startswith("blocked-")
+            or integration.startswith("research-only")
+        )
+        if not allowed_integration:
             errors.append(
                 f"{label} uses an integration state that needs a defined review gate"
             )
