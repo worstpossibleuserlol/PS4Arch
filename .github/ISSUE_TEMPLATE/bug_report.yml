@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a reproducible problem in PS4Arch.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please search existing issues first. Do not post passwords, account tokens, console serial numbers, or other private information."
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+      placeholder: Describe the observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest reliable sequence.
+      placeholder: |
+        1. Configure ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or version
+      description: Include the Git commit SHA when possible.
+  - type: input
+    id: environment
+    attributes:
+      label: Development environment
+      description: OS, compiler, CMake version, and other relevant details.
+  - type: textarea
+    id: hardware
+    attributes:
+      label: PS4 hardware details (only if relevant)
+      description: Exact CUH model, firmware, and test setup. Do not include serial numbers.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove secrets and personal information before posting.
+      render: text

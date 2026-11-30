@@ -25,28 +25,32 @@ PS4Arch aims to make the process of preparing and launching PS4 Linux less fragm
 
 ## Current repository contents
 
-The default `main` branch currently contains the initial project foundation:
+The default `main` branch contains the portable project foundation and the first integrated feature modules:
 
 | Area | Current contents |
 | --- | --- |
 | Build system | CMake project using C++17 |
 | Compatibility | Conservative host-side compatibility reporting |
+| Hardware identification | CUH family reference lookup; not live console probing |
+| Driver registry | Descriptive component catalog; driver installation is disabled |
+| Boot preflight | Pure fail-closed readiness evaluation; no payload or boot handoff |
+| Controller navigation | Framework-independent screen-state reducer; no PS4 renderer yet |
+| Storage safety | Non-destructive validation of proposed external targets; no disk I/O |
 | CLI | `ps4arch-check` diagnostic program |
-| Hardware data | JSON profile describing the known test console |
-| Upstream research | Repository registry with pinned references and license status |
-| Documentation | Architecture, compatibility, testing, UI, boot flow, and reuse policy |
-| Validation | Python tool to validate the upstream metadata |
-| Automation | GitHub Actions workflow for configure, build, tests, and metadata validation |
+| Configuration | Hardware profiles, upstream metadata, driver registry, and storage policy |
+| Tests | Focused host-side tests for each portable core module |
+| Automation | Core CI, CodeQL analysis, and weekly Dependabot checks |
+| Repository guidance | Contribution, security, issue, pull-request, and reuse policies |
 
-The separate feature branches contain additional work in progress. They are deliberately kept separate from `main` for independent review:
+The original feature branches remain available for focused history and independent development:
 
-- **Hardware detection:** CUH model-family lookup. This is a conservative reference lookup, not direct hardware probing.
-- **Driver registry:** descriptive entries for graphics, display, storage, controller, audio, network, Bluetooth, and thermal support. It does not install drivers.
-- **Boot preflight:** fail-closed checks for compatibility evidence, artifact identifiers, matched kernel/initramfs pairs, checksums, storage selection, and user confirmation.
-- **Controller UI:** framework-independent navigation state and a controller-first screen-flow specification. A PS4 renderer has not been selected.
-- **Storage safety:** non-destructive validation of an explicitly selected external target. It does not scan, mount, format, partition, or write to disks.
+- [Hardware detection](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/hardware-detection)
+- [Driver registry](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/driver-registry)
+- [Boot preflight](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/boot-preflight)
+- [Controller UI](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/controller-ui)
+- [Storage safety](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/storage-safety)
 
-These branches are not automatically part of the default branch. Review and merge them deliberately when their interfaces and tests are ready.
+The integrated modules are still host-side foundations. They do not provide a native PS4 application, live hardware detection, driver installation, disk operations, or a Linux boot handoff.
 
 ## Hardware and compatibility notes
 
