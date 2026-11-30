@@ -19,7 +19,8 @@
 ## Developer SDK
 
 - [Multi-language SDK design](MULTILANGUAGE_SDK.md)
-- [Binding examples](../bindings/README.md)
+- [Language branch workflow](SDK_BRANCHING.md)
+- [Binding examples and language workspaces](../bindings/README.md)
 
 ## Interface and testing
 
