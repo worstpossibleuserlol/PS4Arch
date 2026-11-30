@@ -75,6 +75,7 @@ struct CurlContext {
     std::ofstream output;
     DriverDownloadProgress progress;
     const std::atomic_bool* cancel = nullptr;
+    std::uint64_t expected_size = 0;
     bool write_failed = false;
 };
 
@@ -95,6 +96,10 @@ int curl_progress(void* user_data, curl_off_t total, curl_off_t now,
                   curl_off_t, curl_off_t) {
     auto* context = static_cast<CurlContext*>(user_data);
     if (context == nullptr || context->cancel->load()) return 1;
+    if (now > 0 &&
+        static_cast<std::uint64_t>(now) > context->expected_size) {
+        return 1;
+    }
     if (context->progress) {
         const auto safe_total = total > 0 ? static_cast<std::uint64_t>(total) : 0;
         const auto safe_now = now > 0 ? static_cast<std::uint64_t>(now) : 0;
@@ -119,6 +124,7 @@ void curl_transfer(const DriverPackageArtifact& package,
     CurlContext context;
     context.progress = progress;
     context.cancel = &cancel_requested;
+    context.expected_size = package.size_bytes;
     context.output.open(partial_path, std::ios::binary | std::ios::trunc);
     if (!context.output) {
         throw std::runtime_error("Could not create the temporary download file.");
@@ -141,6 +147,9 @@ void curl_transfer(const DriverPackageArtifact& package,
     curl_easy_setopt(handle.get(), CURLOPT_SSL_VERIFYHOST, 2L);
     curl_easy_setopt(handle.get(), CURLOPT_FAILONERROR, 1L);
     curl_easy_setopt(handle.get(), CURLOPT_NOSIGNAL, 1L);
+    curl_easy_setopt(handle.get(), CURLOPT_CONNECTTIMEOUT, 30L);
+    curl_easy_setopt(handle.get(), CURLOPT_LOW_SPEED_LIMIT, 1024L);
+    curl_easy_setopt(handle.get(), CURLOPT_LOW_SPEED_TIME, 60L);
     curl_easy_setopt(handle.get(), CURLOPT_MAXFILESIZE_LARGE,
                      static_cast<curl_off_t>(package.size_bytes));
     curl_easy_setopt(handle.get(), CURLOPT_ERRORBUFFER, error_buffer.data());
@@ -486,6 +495,15 @@ void BackgroundDriverDownloader::run(std::vector<DriverPackageArtifact> packages
         } catch (const std::exception& exception) {
             std::error_code ignored;
             std::filesystem::remove(partial_path, ignored);
+            if (cancel_requested_.load()) {
+                update_status(index, DriverDownloadState::Cancelled, 0,
+                              package.size_bytes, "Download cancelled.");
+                for (std::size_t pending = index + 1; pending < packages.size(); ++pending) {
+                    update_status(pending, DriverDownloadState::Cancelled, 0,
+                                  packages[pending].size_bytes, "Cancelled before download.");
+                }
+                break;
+            }
             update_status(index, DriverDownloadState::Failed, 0,
                           package.size_bytes, exception.what());
         }
