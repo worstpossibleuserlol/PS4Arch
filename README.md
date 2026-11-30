@@ -24,7 +24,7 @@ The project is being built as an integration layer around established community 
 ## Architecture
 
 - **Frontend:** a PS4 homebrew UI adapter (toolchain/framework selection is still open).
-- **Core:** portable C++ compatibility and readiness logic.
+- **Core:** portable C++ compatibility reporting and readiness checks, developed on dedicated feature branches.
 - **Upstream registry:** pinned source references, license findings, and integration status.
 - **Adapters:** separate interfaces for hardware information, boot handoff, and installation.
 - **Linux payloads:** externally sourced artifacts; never assumed compatible just because they exist.
@@ -37,6 +37,7 @@ Requirements: CMake 3.16+ and a C++17 compiler.
 cmake -S . -B build -DPS4ARCH_BUILD_TESTS=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
+python3 tools/validate_upstreams.py
 ```
 
 Run the compatibility report for the known test profile:
