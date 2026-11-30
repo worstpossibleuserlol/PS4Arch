@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <string>
 
 namespace {
 
@@ -11,9 +12,9 @@ ps4arch::BootArtifactSet complete_artifacts() {
     artifacts.kernel_id = "kernel:test-pinned";
     artifacts.initramfs_id = "initramfs:matched-pair";
     artifacts.rootfs_id = "rootfs:test-pinned";
-    artifacts.kernel_sha256 = "a1";
-    artifacts.initramfs_sha256 = "b2";
-    artifacts.rootfs_sha256 = "c3";
+    artifacts.kernel_sha256 = std::string(64, 'a');
+    artifacts.initramfs_sha256 = std::string(64, 'b');
+    artifacts.rootfs_sha256 = std::string(64, 'c');
     artifacts.kernel_initramfs_pair_verified = true;
     artifacts.hashes_verified = true;
     artifacts.exact_hardware_firmware_test_passed = true;
@@ -44,6 +45,12 @@ int main() {
     const auto hash_report = evaluate_boot_preflight(
         CompatibilityStatus::Confirmed, missing_hash);
     assert(!hash_report.launch_allowed);
+
+    auto invalid_hash = artifacts;
+    invalid_hash.rootfs_sha256 = "not-a-sha256";
+    const auto invalid_hash_report = evaluate_boot_preflight(
+        CompatibilityStatus::Confirmed, invalid_hash);
+    assert(!invalid_hash_report.launch_allowed);
 
     auto mismatched_pair = artifacts;
     mismatched_pair.kernel_initramfs_pair_verified = false;
