@@ -1,6 +1,23 @@
 #include "ps4arch/boot_preflight.hpp"
 
+#include <cctype>
+
 namespace ps4arch {
+namespace {
+
+bool is_sha256(const std::string& value) {
+    if (value.size() != 64) {
+        return false;
+    }
+    for (const unsigned char ch : value) {
+        if (!std::isxdigit(ch)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+} // namespace
 
 BootPreflightResult evaluate_boot_preflight(
     CompatibilityStatus compatibility,
@@ -26,11 +43,11 @@ BootPreflightResult evaluate_boot_preflight(
         result.blockers.emplace_back("No root filesystem artifact is selected.");
     }
 
-    if (artifacts.kernel_sha256.empty() ||
-        artifacts.initramfs_sha256.empty() ||
-        artifacts.rootfs_sha256.empty()) {
+    if (!is_sha256(artifacts.kernel_sha256) ||
+        !is_sha256(artifacts.initramfs_sha256) ||
+        !is_sha256(artifacts.rootfs_sha256)) {
         result.blockers.emplace_back(
-            "One or more required artifact SHA-256 checksums are missing.");
+            "Each kernel, initramfs, and rootfs SHA-256 must be exactly 64 hexadecimal characters.");
     }
 
     if (!artifacts.kernel_initramfs_pair_verified) {
@@ -39,7 +56,7 @@ BootPreflightResult evaluate_boot_preflight(
     }
     if (!artifacts.hashes_verified) {
         result.blockers.emplace_back(
-            "Artifact checksums have not been verified.");
+            "Artifact checksums have not been cryptographically verified by the artifact adapter.");
     }
     if (!artifacts.exact_hardware_firmware_test_passed) {
         result.blockers.emplace_back(
