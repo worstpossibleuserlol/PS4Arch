@@ -12,6 +12,7 @@
 
 - [Model identification](MODEL_DETECTION.md)
 - [Driver registry](DRIVER_REGISTRY.md)
+- [Background Arch graphics package downloader](BACKGROUND_DRIVER_DOWNLOAD.md)
 - [Boot preflight](BOOT_PREFLIGHT.md)
 - [Storage safety](STORAGE_SAFETY.md)
 - [Integration review](INTEGRATION_REVIEW.md)
