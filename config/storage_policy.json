@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "mode": "preflight-only",
+  "automatic_device_selection": false,
+  "require_explicit_user_selection": true,
+  "require_exact_path_confirmation": true,
+  "require_device_model_and_capacity": true,
+  "require_removable_device": true,
+  "require_unmounted_device": true,
+  "allow_ps4_internal_storage_writes": false,
+  "destructive_operations_implemented": false
+}
