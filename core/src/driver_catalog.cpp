@@ -17,9 +17,9 @@ const std::vector<DriverRecord>& driver_catalog() {
             "amdgpu-mesa-ps4",
             "AMD graphics and Mesa",
             DriverArea::Graphics,
-            DriverEvidence::VerifiedForOtherProfile,
+            DriverEvidence::Experimental,
             "https://github.com/DionKill/ps4-video-archlinux",
-            "PS4-patched graphics package recipes exist, but exact Aeolia/FW-14.00 acceleration is not verified.",
+            "PS4-patched graphics package recipes exist, but the exact hardware/firmware acceleration result is not verified here.",
             false
         },
         {
