@@ -11,6 +11,10 @@
     "koffi": "3.3.8"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@types/node": "26.6.11"
+  },
+  "allowScripts": {
+    "koffi@3.3.8": true
   }
 }
