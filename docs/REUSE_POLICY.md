@@ -2,6 +2,12 @@
 
 PS4Arch integrates community projects, so every imported component must have a traceable source and a clear permission basis.
 
+## PS4Arch's own license
+
+Original PS4Arch code and documentation are released under the MIT License in the repository-root `LICENSE` file.
+
+That grant applies only to material authored for PS4Arch. It does not relicense third-party kernels, drivers, firmware, payloads, package sources, images, fonts, logos, or other assets. Those remain under their own licenses and copyright terms.
+
 ## Rules before importing code or assets
 
 1. Confirm the exact repository, branch/commit, and files to be reused.
@@ -18,6 +24,6 @@ PS4Arch integrates community projects, so every imported component must have a t
 - X-F1REBALL-X/PS4-Linux: root LICENSE inspected; GNU GPL version 3.
 - meerzulee/linux-psx: root LICENSE inspected; GNU GPL version 2.
 - Several other shortlisted repositories had no root-level LICENSE file on the checked ref. They remain reference-only pending an audit of notices and explicit permission.
-- PS4Arch itself has not selected an outbound license yet.
+- No third-party source repositories or binary artifacts are bundled merely because their GitHub pages are public.
 
 This document is an engineering checklist, not legal advice.
