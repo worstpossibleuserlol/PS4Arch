@@ -26,7 +26,7 @@ jobs:
           - language: python
             build-mode: none
           - language: rust
-            build-mode: manual
+            build-mode: none
           - language: go
             build-mode: manual
           - language: csharp
@@ -46,13 +46,8 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
-      - name: Set up Rust
-        if: matrix.language == 'rust'
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
       - name: Build native library for FFI bindings
-        if: contains(fromJSON('["rust", "go", "csharp"]'), matrix.language)
+        if: contains(fromJSON('["go", "csharp"]'), matrix.language)
         run: |
           cmake -S . -B build -DPS4ARCH_BUILD_TESTS=OFF
           cmake --build build --parallel 2
@@ -61,11 +56,6 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-      - name: Build Rust binding
-        if: matrix.language == 'rust'
-        env:
-          PS4ARCH_SDK_LIBRARY_DIR: ${{ github.workspace }}/build/core
-        run: cargo build --manifest-path bindings/rust/Cargo.toml
       - name: Build Go binding
         if: matrix.language == 'go'
         working-directory: bindings/go
