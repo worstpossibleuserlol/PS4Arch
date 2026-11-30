@@ -4,7 +4,7 @@
   "installation_enabled": false,
   "drivers": [
     {"id":"ps4-kernel-platform","area":"kernel-platform","state":"verified-for-other-profile","source":"meerzulee/linux-psx","install":false,"note":"Linux psX reports Baikal B1 testing; Aeolia remains untested."},
-    {"id":"amdgpu-mesa-ps4","area":"graphics","state":"verified-for-other-profile","source":"DionKill/ps4-video-archlinux","install":false,"note":"PS4-patched graphics package recipes exist; exact target acceleration is unverified."},
+    {"id":"amdgpu-mesa-ps4","area":"graphics","state":"experimental","source":"DionKill/ps4-video-archlinux","install":false,"note":"PS4-patched graphics package recipes exist; exact target acceleration is unverified."},
     {"id":"hdmi-display","area":"display","state":"unknown","source":"danyboy666/ps4-linux-12xx","install":false,"note":"Requires matched kernel patches and exact-device testing."},
     {"id":"sata-usb-storage","area":"storage","state":"unknown","source":"meerzulee/linux-psx","install":false,"note":"Storage detection only; no partitioning or writes are implemented."},
     {"id":"dualshock-usb","area":"controller","state":"unknown","source":"Linux HID and PS4 kernel references","install":false,"note":"Needs real-device input testing."},
