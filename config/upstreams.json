@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-11-30",
+  "policy": "Metadata and links only. No upstream code or binary artifacts are vendored by this registry.",
+  "sources": [
+    {
+      "id": "xf1reball-ps4-linux",
+      "repository": "X-F1REBALL-X/PS4-Linux",
+      "ref": "main",
+      "commit": "4b59546cadf0b2752e4665c71d42d3328760aabc",
+      "role": ["Arch Linux + KDE root image", "PS4 Linux integration reference", "payload and kernel packaging reference"],
+      "license": {"status": "root-license-verified", "spdx": "GPL-3.0-only", "file": "LICENSE"},
+      "integration": "reference-only",
+      "hardware_evidence": "README reports CUH-7116B and CUH-2116A tested on firmware 13.52; CUH-10xx/Aeolia marked untested.",
+      "cautions": ["README documents loader support through firmware 13.52, not 14.00.", "Do not infer an Aeolia kernel choice from the untested model table.", "Audit bundled images, payload binaries, artwork, and individual notices separately."]
+    },
+    {
+      "id": "linux-psx",
+      "repository": "meerzulee/linux-psx",
+      "ref": "master",
+      "commit": "886e35141787c26c2eb5df0558109d3ac35d38ad",
+      "role": ["PS4 kernel patches/configs", "matching modules", "Mesa work", "hardware diagnostics and test evidence"],
+      "license": {"status": "root-license-verified", "spdx": "GPL-2.0-only", "file": "LICENSE"},
+      "integration": "reference-only",
+      "hardware_evidence": "README identifies Linux 7.2.11 work as locally tested on one Baikal B1 PS4 Slim; Aeolia rows are untested.",
+      "cautions": ["Do not treat the tested Baikal result as Aeolia support.", "Pin a specific tested commit and inspect subcomponent licenses before importing."]
+    },
+    {
+      "id": "danyboy-ps4-linux-12xx",
+      "repository": "danyboy666/ps4-linux-12xx",
+      "ref": "6.15.4-aeolia-belize-crashniels",
+      "commit": "4e65d10cb6df8b77d7d297fcb654775bf332d702",
+      "role": ["Kernel fork and model-specific hardware fixes"],
+      "license": {"status": "root-license-not-found-on-checked-ref", "spdx": null, "file": null},
+      "integration": "blocked-pending-permission-review",
+      "hardware_evidence": "README lists CUH-1003 and CUH-1004A Aeolia candidates for 6.15.4; this is not an exact CUH-1000A/FW-14.00 pass.",
+      "cautions": ["Do not copy until a license or written permission is established.", "Verify exact branch, build configuration, initramfs pairing, firmware and model." ]
+    },
+    {
+      "id": "rtyker-ps4-linux-baikal",
+      "repository": "rtyker/ps4-linux-baikal",
+      "ref": "main",
+      "role": ["Baikal-specific kernel/distribution reference"],
+      "license": {"status": "not-audited", "spdx": null, "file": null},
+      "integration": "research-only-not-for-aeolia",
+      "hardware_evidence": "Baikal-focused; not a kernel selection for CUH-1000A/Aeolia.",
+      "cautions": ["Keep separate from Aeolia kernel candidates."]
+    },
+    {
+      "id": "archlinux-on-ps4",
+      "repository": "7coil/archlinux-on-ps4",
+      "ref": "master",
+      "role": ["Arch root filesystem generation and build automation"],
+      "license": {"status": "root-license-not-found-on-checked-ref", "spdx": null, "file": null},
+      "integration": "blocked-pending-permission-review",
+      "hardware_evidence": "README describes Arch base packages and PS4-specific Mesa packages; no exact CUH-1000A/FW-14.00 pass recorded.",
+      "cautions": ["Do not copy scripts until license/permission is clarified.", "Build output and package sources need independent reproducibility checks."]
+    },
+    {
+      "id": "ps4linux-documentation",
+      "repository": "Hakkuraifu/PS4Linux-Documentation",
+      "ref": "main",
+      "role": ["Historical PS4 Linux setup and kernel documentation"],
+      "license": {"status": "root-license-not-found-on-checked-ref", "spdx": null, "file": null},
+      "integration": "reference-only",
+      "hardware_evidence": "Lists legacy Aeolia kernel candidates, including older stable/beta branches; material is historical and requires current revalidation.",
+      "cautions": ["Do not reuse old payload links or commands without validating source and compatibility.", "No code or text copied into this project."]
+    },
+    {
+      "id": "ps4linux-archdrivers",
+      "repository": "Hakkuraifu/PS4Linux-ArchDrivers",
+      "ref": "main",
+      "commit": "d5a93541fa6d558f13b8bdaa789b090d4f548696",
+      "role": ["Historical Arch driver package recipes"],
+      "license": {"status": "root-license-not-found-on-checked-ref", "spdx": null, "file": null},
+      "integration": "blocked-pending-permission-review",
+      "hardware_evidence": "Checked branch commit dates to 2022 and README reports Mesa 22.0.3.",
+      "cautions": ["Do not ship old binary packages as current drivers.", "Check package source and every patch's license separately."]
+    },
+    {
+      "id": "ps4-video-archlinux-dionkill",
+      "repository": "DionKill/ps4-video-archlinux",
+      "ref": "main",
+      "role": ["PS4-patched Arch graphics PKGBUILD reference"],
+      "license": {"status": "root-license-not-found-on-checked-ref", "spdx": null, "file": null},
+      "integration": "blocked-pending-permission-review",
+      "hardware_evidence": "README describes PKGBUILDs and a binary package repository; exact console/firmware test matrix needs review.",
+      "cautions": ["Do not copy packages, patches, or scripts until license permission is established and versions are validated."]
+    },
+    {
+      "id": "ps4linux-video-drivers-rinsuki",
+      "repository": "rinsuki/ps4linux-video-drivers",
+      "ref": "master",
+      "role": ["Historical patched graphics package reference"],
+      "license": {"status": "root-license-not-found-on-checked-ref", "spdx": null, "file": null},
+      "integration": "blocked-pending-permission-review",
+      "hardware_evidence": "README references older Mesa/libdrm git package versions and a third-party package repository.",
+      "cautions": ["Do not treat old prebuilt packages as current or verified for Aeolia."]
+    },
+    {
+      "id": "himepro-ps4-linux-12xx",
+      "repository": "himepro923/ps4-linux-12xx",
+      "ref": "ps4-linux-5.15.15-belize",
+      "role": ["Model-specific kernel fork and historical branch comparison"],
+      "license": {"status": "root-license-not-found-on-checked-ref", "spdx": null, "file": null},
+      "integration": "blocked-pending-permission-review",
+      "hardware_evidence": "README distinguishes Belize release branches from experimental and Aeolia-related test branches.",
+      "cautions": ["Do not use an experimental branch as a default kernel.", "No license found on checked ref."]
+    },
+    {
+      "id": "leosupergamer-ps4-linux",
+      "repository": "Leosupergamer/ps4-linux",
+      "ref": "7.0-Clean",
+      "role": ["Additional kernel history and patch reference"],
+      "license": {"status": "not-audited", "spdx": null, "file": null},
+      "integration": "research-only",
+      "hardware_evidence": "Repository exists; exact model/firmware coverage not evaluated in this pass.",
+      "cautions": ["Review branch history and license before any use."]
+    },
+    {
+      "id": "arch-ps4-aur",
+      "repository": "centi07/arch-ps4-aur",
+      "ref": "main",
+      "role": ["Arch package recipe candidate"],
+      "license": {"status": "not-audited", "spdx": null, "file": null},
+      "integration": "research-only",
+      "hardware_evidence": "Not yet evaluated.",
+      "cautions": ["Inspect PKGBUILDs, upstream source URLs, signatures and package licenses before use."]
+    },
+    {
+      "id": "mesa-docker-ps4",
+      "repository": "FalsePhilosopher/mesa-docker-ps4",
+      "ref": "main",
+      "role": ["Mesa build environment candidate"],
+      "license": {"status": "not-audited", "spdx": null, "file": null},
+      "integration": "research-only",
+      "hardware_evidence": "Not yet evaluated.",
+      "cautions": ["Verify container base, build dependencies, source pins and reproducibility."]
+    },
+    {
+      "id": "orbis-ports-mesa-ps4",
+      "repository": "orbis-ports/mesa-ps4",
+      "ref": "orbis",
+      "role": ["Graphics source research candidate"],
+      "license": {"status": "not-audited", "spdx": null, "file": null},
+      "integration": "research-only",
+      "hardware_evidence": "Repository exists; expected README path was not available on the checked ref.",
+      "cautions": ["Determine project scope and license from actual source files before use."]
+    },
+    {
+      "id": "orbis-compat",
+      "repository": "orbis-ports/orbis-compat",
+      "ref": "master",
+      "role": ["Compatibility research candidate; not established as a Linux driver dependency"],
+      "license": {"status": "not-audited", "spdx": null, "file": null},
+      "integration": "research-only",
+      "hardware_evidence": "Not yet evaluated.",
+      "cautions": ["Do not assume this is part of the PS4 Linux boot stack."]
+    }
+  ],
+  "rejected_or_unresolved_paths": [
+    {"repository": "LeonCzech/ps4-linux-12xx", "status": "github-404-on-2026-11-30"},
+    {"repository": "meerzulee/linux-ps4", "status": "github-404-on-2026-11-30"},
+    {"repository": "ps4-linux/ps4-linux-loader", "status": "github-404-on-2026-11-30"}
+  ]
+}

@@ -1,0 +1,15 @@
+/build/
+/cmake-build-*/
+/.vscode/
+/.idea/
+*.log
+*.elf
+*.img
+*.img.xz
+*.cpio
+*.cpio.gz
+*.tar
+*.tar.gz
+*.tar.xz
+*.iso
+*.pkg

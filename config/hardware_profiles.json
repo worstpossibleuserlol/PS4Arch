@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "id": "ps4-fat-cuh-1000a-aeolia",
+      "model": "CUH-1000A",
+      "model_family": "CUH-10xx",
+      "console_type": "PS4 Fat",
+      "southbridge": "Aeolia",
+      "firmware_tested": [],
+      "linux_status": "untested",
+      "launch_allowed": false,
+      "notes": [
+        "Model family is mapped to Aeolia in the reviewed PS4 Linux references.",
+        "No exact confirmed Linux boot record for CUH-1000A on firmware 14.00 was found in this audit."
+      ]
+    }
+  ]
+}
