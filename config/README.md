@@ -14,3 +14,8 @@ Files in this directory are machine-readable project data, not proof that a comp
 - Do not use a configuration entry alone to enable an unverified boot or destructive storage operation.
 
 Validate configuration changes with the repository's available tests and metadata validators.
+
+
+## Language SDK
+
+The native C ABI and its host bindings live under `core/include/ps4arch/ps4arch_c.h` and `bindings/`. The only new third-party package dependency is the exact npm package `koffi@3.3.8` for the TypeScript binding. See `config/upstreams.json` and `docs/REUSE_POLICY.md` for its provenance and license notes.

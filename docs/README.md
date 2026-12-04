@@ -12,9 +12,16 @@
 
 - [Model identification](MODEL_DETECTION.md)
 - [Driver registry](DRIVER_REGISTRY.md)
+- [Background Arch graphics package downloader](BACKGROUND_DRIVER_DOWNLOAD.md)
 - [Boot preflight](BOOT_PREFLIGHT.md)
 - [Storage safety](STORAGE_SAFETY.md)
 - [Integration review](INTEGRATION_REVIEW.md)
+
+## Developer SDK
+
+- [Multi-language SDK design](MULTILANGUAGE_SDK.md)
+- [Language branch workflow](SDK_BRANCHING.md)
+- [Binding examples and language workspaces](../bindings/README.md)
 
 ## Interface and testing
 

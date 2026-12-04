@@ -13,3 +13,15 @@
 *.tar.xz
 *.iso
 *.pkg
+
+# Multi-language SDK build output
+/bindings/rust/target/
+/bindings/typescript/node_modules/
+/bindings/typescript/dist/
+/bindings/csharp/bin/
+/bindings/csharp/obj/
+
+# Downloaded external Arch packages and incomplete transfers
+/PS4Arch-DriverCache/
+*.pkg.tar.zst
+*.part

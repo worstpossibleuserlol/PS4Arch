@@ -38,3 +38,12 @@ Do not substitute a similarly named repository without verifying its owner, sour
 ## Integration decision
 
 Only metadata and links are included in PS4Arch for now. No complete upstream repository, binary payload, driver package, root filesystem image, artwork, or kernel source has been copied. The source registry records what should be evaluated next.
+
+
+## Developer SDK dependency
+
+| Repository / package | Role | Finding / decision |
+|---|---|---|
+| [Koromix/koffi](https://github.com/Koromix/koffi), npm package `koffi@3.3.8` | Node.js C foreign-function interface used by the TypeScript binding | MIT license inspected in upstream `LICENSE.txt`. The exact npm package version is pinned in `bindings/typescript/package.json`. Koffi source is not copied or vendored. Its supported host platforms do not prove PS4 Orbis compatibility. |
+
+The other language bindings use their standard FFI mechanisms (`ctypes`, Rust's C ABI, `cgo`, and .NET P/Invoke) and add no third-party runtime dependencies.

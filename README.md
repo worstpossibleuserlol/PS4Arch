@@ -6,7 +6,7 @@ The purpose of this project is to bring useful parts of the PS4 Linux community 
 
 PS4Arch is intended to be an integration and management layer. It is **not** a new Linux distribution, a replacement for the PlayStation 4 system software, or a claim that every PS4 model can currently boot Linux.
 
-> **Development status:** early foundation. The repository contains host-side C++ core code, compatibility reporting, upstream metadata, documentation, and CI. A finished PS4 homebrew application, graphical frontend, installer, and verified Linux boot handoff have not been delivered yet.
+> **Development status:** early foundation. The repository contains a host-side C++ core, a stable C ABI, six host-side language bindings, compatibility reporting, upstream metadata, documentation, and CI. A finished PS4 homebrew application, graphical frontend, installer, and verified Linux boot handoff have not been delivered yet.
 
 ---
 
@@ -32,14 +32,15 @@ The default `main` branch contains the portable project foundation and the first
 | Build system | CMake project using C++17 |
 | Compatibility | Conservative host-side compatibility reporting |
 | Hardware identification | CUH family reference lookup; not live console probing |
-| Driver registry | Descriptive component catalog; driver installation is disabled |
+| Driver registry | Descriptive component catalog plus a download-only Arch graphics package cache; package installation remains disabled |
 | Boot preflight | Pure fail-closed readiness evaluation; no payload or boot handoff |
 | Controller navigation | Framework-independent screen-state reducer; no PS4 renderer yet |
 | Storage safety | Non-destructive validation of proposed external targets; no disk I/O |
-| CLI | `ps4arch-check` diagnostic program |
+| CLI | `ps4arch-check` diagnostics and `ps4arch-driver-download` background package downloader |
 | Configuration | Hardware profiles, upstream metadata, driver registry, and storage policy |
 | Tests | Focused host-side tests for each portable core module |
-| Automation | Core CI, CodeQL analysis, and weekly Dependabot checks |
+| Language SDK | C ABI with C, Python, Rust, Go, C#, and TypeScript bindings |
+| Automation | Core CI, multi-language tests, CodeQL analysis, and weekly Dependabot checks |
 | Repository guidance | Contribution, security, issue, pull-request, and reuse policies |
 
 The original feature branches remain available for focused history and independent development:
@@ -50,7 +51,38 @@ The original feature branches remain available for focused history and independe
 - [Controller UI](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/controller-ui)
 - [Storage safety](https://github.com/worstpossibleuserlol/PS4Arch/tree/feature/storage-safety)
 
-The integrated modules are still host-side foundations. They do not provide a native PS4 application, live hardware detection, driver installation, disk operations, or a Linux boot handoff.
+The integrated modules are still host-side foundations. The background downloader caches selected PS4-patched Arch graphics packages but does not install them. This does not provide a native PS4 application, live hardware detection, disk operations, or a Linux boot handoff.
+
+## Multi-language developer SDK
+
+PS4Arch now exposes selected read-only core functionality through a stable C ABI. Developers can use the same native compatibility logic from **C, Python, Rust, Go, C#, and TypeScript**. The core itself remains C++.
+
+These are host-side developer bindings. They do not bundle six interpreters into the PS4 application and do not imply that a host shared library can be loaded on PS4 Orbis.
+
+The C ABI provides compatibility queries, conservative model-family identification, and an SDK version string. It does not install drivers, inspect or write disks, execute shell commands, send payloads, or launch Linux.
+
+See [the SDK guide](docs/MULTILANGUAGE_SDK.md) and [binding examples](bindings/README.md) for build and test instructions.
+
+## Background Arch graphics downloads
+
+PS4Arch has one focused new feature: a background worker that fetches a fixed set of PS4-patched Arch Linux userspace graphics packages for the Liverpool/Neo x86_64 GPU family. It reports package progress, downloads to temporary files, checks expected sizes and pinned Git blob object IDs, and places only verified artifacts in a cache. It does not run pacman, install packages, modify a root filesystem, or write to a console drive.
+
+Build the host-side downloader with libcurl and OpenSSL development files:
+
+```sh
+sudo apt-get install -y libcurl4-openssl-dev libssl-dev
+cmake -S . -B build -DPS4ARCH_BUILD_TESTS=ON -DPS4ARCH_BUILD_DRIVER_DOWNLOADER=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Start a background download:
+
+```sh
+./build/ps4arch-driver-download --profile ps4-fat-liverpool --output ./PS4Arch-DriverCache
+```
+
+This profile selects the Liverpool/Neo graphics package family only. It is not proof that every PS4 Fat revision or its kernel/southbridge/boot chain works. See [the downloader documentation](docs/BACKGROUND_DRIVER_DOWNLOAD.md).
 
 ## Hardware and compatibility notes
 
@@ -88,13 +120,15 @@ The core must not invoke shell commands by concatenating user input. Platform-sp
 
 ## Build the host-side project
 
-The current portable code is intended to build on a development computer. It is **not** a PS4 ELF or a Linux boot payload.
+The current portable code is intended to build on a development computer. It is **not** a PS4 ELF, a Linux boot payload, or an installable PS4 PKG.
 
 ### Requirements
 
 - CMake 3.16 or newer
-- A C++17 compiler
+- A C11 compiler and a C++17 compiler
+- libcurl and OpenSSL Crypto development files to build the background downloader
 - Python 3 for upstream metadata validation
+- For all binding tests: a Rust toolchain, Go, .NET 10, and Node.js 24/npm
 
 ### Configure and build
 
@@ -136,6 +170,7 @@ PS4Arch is built around the idea of reusing community work where appropriate. Th
 - [Hakkuraifu/PS4Linux-Documentation](https://github.com/Hakkuraifu/PS4Linux-Documentation) — historical PS4 Linux documentation.
 - [Hakkuraifu/PS4Linux-ArchDrivers](https://github.com/Hakkuraifu/PS4Linux-ArchDrivers) — historical Arch driver package reference.
 - [DionKill/ps4-video-archlinux](https://github.com/DionKill/ps4-video-archlinux) — PS4-patched Arch graphics package recipes.
+- [Koromix/koffi](https://github.com/Koromix/koffi) — MIT-licensed Node.js C FFI dependency used by the TypeScript binding.
 
 These repositories are **references, not bundled dependencies**. No complete upstream repository, kernel, driver binary, firmware blob, root filesystem image, or payload is included simply because it is publicly visible on GitHub.
 
@@ -167,6 +202,8 @@ PS4Arch is intended to reduce risk, not encourage blind experimentation.
 - Do not automatically select a drive based on a fixed device path.
 - Do not bundle binaries without checking their source, checksum, and redistribution permissions.
 - Keep unverified boot actions disabled until the exact compatibility requirements are met.
+
+The requested future PS4 package filename is `PS4Arch_ArchLinux.pkg`; it is not generated yet because the repository does not have a PS4-native frontend, selected PS4 SDK/toolchain, or validated PKG packaging pipeline. See [the packaging status](packaging/README.md).
 
 The project does not provide a warranty that any Linux image or payload will work with a particular console.
 

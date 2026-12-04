@@ -2,9 +2,9 @@ name: CodeQL
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "integration/**", "language/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "feature/**", "integration/**", "language/**"]
   schedule:
     - cron: "23 3 * * 1"
   workflow_dispatch:
@@ -25,14 +25,48 @@ jobs:
             build-mode: autobuild
           - language: python
             build-mode: none
+          - language: rust
+            build-mode: none
+          - language: go
+            build-mode: manual
+          - language: csharp
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+      - name: Install native downloader dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev
+      - name: Set up Go
+        if: matrix.language == 'go'
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Set up .NET
+        if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build native library for FFI bindings
+        if: contains(fromJSON('["go", "csharp"]'), matrix.language)
+        run: |
+          cmake -S . -B build -DPS4ARCH_BUILD_TESTS=OFF
+          cmake --build build --parallel 2
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
+      - name: Build Go binding
+        if: matrix.language == 'go'
+        working-directory: bindings/go
+        run: go build ./...
+      - name: Build C# binding
+        if: matrix.language == 'csharp'
+        run: dotnet build bindings/csharp/PS4Arch.Binding.csproj --configuration Release
       - name: Analyze
         uses: github/codeql-action/analyze@v4
         with:
